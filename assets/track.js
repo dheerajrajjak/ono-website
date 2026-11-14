@@ -1,11 +1,11 @@
 /* ONO — analytics: PostHog + Meta Pixel (PageView, ViewContent, Lead, Contact). Events: $pageview/$pageleave (auto), cta_clicked, plan_selected,
-   payment_toggled, format_viewed, hero_slide_viewed, faq_opened, section_viewed, scroll_depth,
+   audience_toggled, format_viewed, hero_slide_viewed, faq_opened, section_viewed, scroll_depth,
    nav_clicked, internal_link_clicked, outbound_link_clicked, contact_copied, menu_opened */
 (function(){
   var ph=function(){ return window.posthog; };
   function fb(kind,ev,params,id){ try{ if(!window.fbq) return; if(id) window.fbq(kind,ev,params||{},{eventID:id}); else window.fbq(kind,ev,params||{}); }catch(e){} }
   function eid(){ return 'ono_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
-  var PRICE={weekend:{monthly:4000},beginner:{monthly:6000,weekly:2000},active:{monthly:9000,weekly:3000}};
+  var PRICE={trial:{solo:999,duo:1499},starter:{solo:3000,duo:4000},regular:{solo:6000,duo:8000}};
   function cap(ev,props,instant){ try{ var p=ph(); if(p&&p.capture) p.capture(ev,props||{},instant?{send_instantly:true,transport:'sendBeacon'}:undefined); }catch(e){} }
 
   // ---- page context (super properties on every event)
@@ -38,7 +38,7 @@
     var s=el.closest('section[id],main[id],div[id]'); return s?s.id:'body';
   }
   function label(el){ return (el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').replace('→','').trim().slice(0,80); }
-  function payMode(){ var b=document.querySelector('.pay-seg button[aria-pressed="true"]'); return b?(b.dataset.v==='w'?'weekly':'monthly'):null; }
+  function audMode(){ var b=document.querySelector('.pay-seg button[aria-pressed="true"]'); return b?(b.dataset.v==='duo'?'couple':'one_on_one'):null; }
 
   // ---- clicks
   document.addEventListener('click',function(e){
@@ -46,18 +46,18 @@
     var href=a.getAttribute('href')||'', loc=where(a), txt=label(a);
     if(/wa\.me|api\.whatsapp|tel:|mailto:/.test(href)){
       var plan=a.closest('.plan'), props={cta_location:loc,cta_text:txt,channel:/wa\.me|whatsapp/.test(href)?'whatsapp':(href.indexOf('tel:')===0?'phone':'email')};
-      if(plan){ props.plan=plan.dataset.plan; props.payment=payMode(); cap('plan_selected',{plan:props.plan,payment:props.payment,cta_location:loc}); }
+      if(plan){ props.plan=plan.dataset.plan; props.audience=audMode(); cap('plan_selected',{plan:props.plan,audience:props.audience,cta_location:loc}); }
       var fx=document.getElementById('fxName'); if(loc==='training'&&fx) props.format_shown=fx.textContent;
       var id=eid(); props.event_id=id;
       cap('cta_clicked',props,true);
       var mp={content_name:txt,content_category:loc,page_type:type,page_slug:slug||'home',currency:'INR'};
       if(area) mp.area=area; if(format) mp.format=format;
-      if(props.plan){ mp.content_name=props.plan+' plan'; mp.plan=props.plan; mp.payment=props.payment; var pr=(PRICE[props.plan]||{})[props.payment||'monthly']; if(pr) mp.value=pr; }
+      if(props.plan){ mp.content_name=props.plan+' plan'; mp.plan=props.plan; mp.audience=props.audience; var pr=(PRICE[props.plan]||{})[props.audience==='couple'?'duo':'solo']; if(pr) mp.value=pr; }
       if(props.channel==='whatsapp'){ fb('track','Lead',mp,id); fb('track','Contact',{content_category:loc,channel:'whatsapp'}); }
       else fb('track','Contact',{content_category:loc,channel:props.channel});
       return;
     }
-    if(a.matches('.pay-seg button')){ cap('payment_toggled',{payment:a.dataset.v==='w'?'weekly':'monthly'}); return; }
+    if(a.matches('.pay-seg button')){ cap('audience_toggled',{audience:a.dataset.v==='duo'?'couple':'one_on_one'}); return; }
     if(a.matches('.fx-tabs button')){ cap('format_viewed',{format:label(a).replace(/^\d+\s*/,'').replace(/\s*(Core|Intervals|Endurance|Hybrid|Calm|Range|Duo)$/,''),trigger:'tab_click'}); return; }
     if(a.matches('.hero-tabs button')){ cap('hero_slide_viewed',{slide:txt,trigger:'tab_click'}); return; }
     if(a.matches('.burger')){ if(a.getAttribute('aria-expanded')!=='true') cap('menu_opened',{}); return; }

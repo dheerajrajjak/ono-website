@@ -2,18 +2,19 @@
 window.ONO_LINKS={"Strength": "/strength-training-at-home/", "HIIT": "/hiit-at-home/", "Cardio": "/cardio-at-home/", "Strength & Conditioning": "/strength-and-conditioning-at-home/", "Yoga": "/yoga-at-home/", "Mobility": "/mobility-training-at-home/", "Couples": "/couples-training/"};
 window.ONO_FORMATS=[{"n": "Strength", "t": "Core", "l": "Progressive resistance training to build strength and muscle.", "f": ["Strength", "Muscle"], "c": "Trainer spotting a client through a kettlebell deadlift, both in frame", "i": "/assets/img/fmt-strength.webp", "a": "An ONO trainer cueing a client through a kettlebell deadlift in her living room"}, {"n": "HIIT", "t": "Intervals", "l": "Short bursts of hard work with recovery in between.", "f": ["Stamina", "Heart rate"], "c": "Client mid-interval with trainer timing and cueing beside them", "i": "/assets/img/fmt-hiit.webp", "a": "An ONO trainer with a stopwatch coaching a client through high knees at home"}, {"n": "Cardio", "t": "Endurance", "l": "Steady, low-impact work for your heart and lungs.", "f": ["Endurance", "Heart"], "c": "Client doing step-ups while trainer counts, living room", "i": "/assets/img/fmt-cardio.webp", "a": "An ONO trainer cueing a client through step-ups on a platform at home"}, {"n": "Strength & Conditioning", "t": "Hybrid", "l": "Strength work paired with intervals for fitness and stamina.", "f": ["Strength", "Stamina"], "c": "Trainer demonstrating a kettlebell swing, client following", "i": "/assets/img/fmt-snc.webp", "a": "An ONO trainer coaching a client through a kettlebell swing at home", "p": "50% 30%"}, {"n": "Yoga", "t": "Calm", "l": "Flexibility, balance and breath, at your pace.", "f": ["Flexibility", "Balance"], "c": "Trainer adjusting a client in a standing pose on the mat", "i": "/assets/img/fmt-yoga.webp", "a": "An ONO trainer adjusting a client in warrior II on a mat at home"}, {"n": "Mobility", "t": "Range", "l": "Hips, shoulders and spine that move well, so you lift well.", "f": ["Range", "Joints"], "c": "Trainer guiding a client through a deep lunge stretch", "i": "/assets/img/fmt-mobility.webp", "a": "An ONO trainer guiding a client through a lunge with a thoracic twist"}, {"n": "Couples", "t": "Duo", "l": "Two people, one trainer, one session. Any format.", "f": ["Train together", "Any format"], "c": "Two clients training side by side with one trainer", "i": "/assets/img/fmt-couples.webp", "a": "An ONO trainer coaching a couple at home: the husband in a dumbbell lunge, the wife in a squat"}];
 (function(){
-  // plans: monthly / weekly toggle
+  // plans: one-on-one / couple toggle
   var payBtns=[].slice.call(document.querySelectorAll('.pay-seg button')), note=document.getElementById('payNote');
-  function setPay(v){
+  var NOTE={solo:'One trainer, just you',duo:'One trainer, two people, one session'};
+  function setAud(v){
     payBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});
-    document.querySelectorAll('.plan [data-pay]').forEach(function(el){el.hidden=el.dataset.pay!==v});
-    document.querySelector('.plan[data-plan="weekend"]').hidden=(v==='w');
+    document.querySelectorAll('.plan [data-aud]').forEach(function(el){el.hidden=el.dataset.aud!==v});
+    if(note) note.textContent=NOTE[v];
+    var who=v==='duo'?' for a couple':'';
     document.querySelectorAll('.pl-btn').forEach(function(bt){var n=bt.dataset.name;
-      bt.href='https://wa.me/919289558919?text='+encodeURIComponent("Hi ONO, I'd like the "+n+" plan, paid "+((v==='m'||n==='Weekend')?'monthly':'weekly')+".");});
-    
+      bt.href='https://wa.me/919289558919?text='+encodeURIComponent(n==='Trial'?"Hi ONO, I'd like to book a trial session"+who+".":"Hi ONO, I'd like the "+n+" plan"+who+".");});
   }
-  payBtns.forEach(function(b){b.addEventListener('click',function(){setPay(b.dataset.v)})});
-  setPay('m');
+  payBtns.forEach(function(b){b.addEventListener('click',function(){setAud(b.dataset.v)})});
+  setAud('solo');
 
   // formats showcase
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
