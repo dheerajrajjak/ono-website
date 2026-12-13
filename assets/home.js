@@ -9,9 +9,8 @@ window.ONO_FORMATS=[{"n": "Strength", "t": "Core", "l": "Progressive resistance 
     payBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});
     document.querySelectorAll('.plan [data-aud]').forEach(function(el){el.hidden=el.dataset.aud!==v});
     if(note) note.textContent=NOTE[v];
-    var who=v==='duo'?' for a couple':'';
-    document.querySelectorAll('.pl-btn').forEach(function(bt){var n=bt.dataset.name;
-      bt.href='https://wa.me/919289558919?text='+encodeURIComponent(n==='Trial'?"Hi ONO, I'd like to book a trial session"+who+".":"Hi ONO, I'd like the "+n+" plan"+who+".");});
+    document.querySelectorAll('.pl-btn').forEach(function(bt){
+      try{ var u=new URL(bt.href); u.searchParams.set('couple',v==='duo'?'1':'0'); bt.href=u.toString(); }catch(e){} });
   }
   payBtns.forEach(function(b){b.addEventListener('click',function(){setAud(b.dataset.v)})});
   setAud('solo');
